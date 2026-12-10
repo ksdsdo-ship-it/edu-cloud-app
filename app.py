@@ -32,7 +32,7 @@ def create_app(db_path="platform.db", storage: Storage | None = None, secret=Non
     app = Flask(__name__, static_folder="static")
     app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024        # 20 МБ
     app.config["DB_PATH"] = db_path
-    app.config["SECRET_KEY"] = secret or os.environ.get("SECRET_KEY", "dev-change-me")
+    app.config["SECRET_KEY"] = secret or os.environ.get("SECRET_KEY") or os.urandom(32)
     store = storage or make_storage()
     signer = URLSafeTimedSerializer(app.config["SECRET_KEY"])
 
@@ -181,6 +181,10 @@ def create_app(db_path="platform.db", storage: Storage | None = None, secret=Non
     @app.get("/")
     def index():
         return send_from_directory(app.static_folder, "index.html")
+
+    @app.get("/guide")
+    def student_guide():
+        return send_from_directory(app.static_folder, "guide.html")
 
     @app.post("/api/login")
     def login():
