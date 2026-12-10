@@ -39,3 +39,33 @@ def seed(app):
         with (Path(__file__).parent/'materials'/name).open('rb') as f:
             r = c.post('/api/files',headers=t,content_type='multipart/form-data',data={'file':(f,name),'folder_id':str(folders[folder]),'title':Path(name).stem,'subject':subject,'tags':tags,'roles':roles})
             if r.status_code != 201: raise RuntimeError(f"Cannot add material {name}: {r.status_code}")
+
+
+def seed_materials(app):
+    """Load the supplied course materials without creating shared demo accounts."""
+    c = app.test_client()
+    login = c.post('/api/login', json={
+        'username': 'admin', 'password': os.environ['ADMIN_PASSWORD']
+    })
+    if login.status_code != 200:
+        raise RuntimeError('Cannot log in as admin to load materials')
+    headers = {'Authorization': 'Bearer ' + login.get_json()['token']}
+    folders = {f['name']: f['id'] for f in c.get('/api/folders', headers=headers).get_json()}
+    existing = {f['original_name'] for f in c.get('/api/files', headers=headers).get_json()}
+    for name, folder, subject, tags, roles in MATERIALS:
+        if folder not in folders:
+            response = c.post('/api/folders', headers=headers, json={'name': folder})
+            if response.status_code != 201:
+                raise RuntimeError(f'Cannot add folder {folder}: {response.status_code}')
+            folders[folder] = response.get_json()['id']
+        if name in existing:
+            continue
+        with (Path(__file__).parent / 'materials' / name).open('rb') as f:
+            response = c.post(
+                '/api/files', headers=headers, content_type='multipart/form-data',
+                data={'file': (f, name), 'folder_id': str(folders[folder]),
+                      'title': Path(name).stem, 'subject': subject,
+                      'tags': tags, 'roles': roles})
+        if response.status_code != 201:
+            raise RuntimeError(f'Cannot add material {name}: {response.status_code}')
+        existing.add(name)
