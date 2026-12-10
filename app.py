@@ -54,13 +54,20 @@ def create_app(db_path="platform.db", storage: Storage | None = None, secret=Non
         c = sqlite3.connect(app.config["DB_PATH"])
         with open(os.path.join(os.path.dirname(__file__), "schema.sql"), encoding="utf-8") as f:
             c.executescript(f.read())
-        if not c.execute("SELECT 1 FROM users LIMIT 1").fetchone():     # первый запуск
+        first_user = not c.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+        reset_admin = os.environ.get("RESET_ADMIN_PASSWORD") == "1"
+        admin_exists = c.execute("SELECT id FROM users WHERE username = ?", ("admin",)).fetchone()
+        if first_user or reset_admin:
             pw = os.environ.get("ADMIN_PASSWORD")
             if not pw or len(pw) < 12:
                 raise RuntimeError("Set ADMIN_PASSWORD (at least 12 characters) before first start")
-            c.execute("INSERT INTO users(username, full_name, password_hash, role_id) "
-                      "VALUES ('admin', 'Администратор', ?, (SELECT id FROM roles WHERE name='admin'))",
-                      (generate_password_hash(pw),))
+            if first_user:
+                c.execute("INSERT INTO users(username, full_name, password_hash, role_id) "
+                          "VALUES ('admin', 'Администратор', ?, (SELECT id FROM roles WHERE name='admin'))",
+                          (generate_password_hash(pw),))
+            elif admin_exists:
+                c.execute("UPDATE users SET password_hash = ? WHERE username = ?",
+                          (generate_password_hash(pw), "admin"))
         c.commit()
         c.close()
 
