@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Образовательная платформа</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1d2330;--mut:#667085;--ac:#2f5bea;--bd:#e2e5ea;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;align-items:center;gap:16px}
+header h1{font-size:18px;margin:0;flex:1}
+.badge{background:#e8eefc;color:var(--ac);border-radius:99px;padding:2px 10px;font-size:13px}
+main{max-width:1100px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:220px 1fr;gap:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+h2{font-size:15px;margin:0 0 10px}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+button.del{background:var(--bad)}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:6px;width:100%}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.folder{white-space:nowrap;padding:6px 8px;border-radius:6px;cursor:pointer}.folder.on,.folder:hover{background:#e8eefc}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase}
+.mut{color:var(--mut);font-size:13px}
+#login{max-width:340px;margin:12vh auto}#login .card{display:grid;gap:10px}
+.hide{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login"><div class="card">
+  <h2>Вход в платформу</h2>
+  <input id="u" placeholder="Логин" autocomplete="username">
+  <input id="p" type="password" placeholder="Пароль" autocomplete="current-password">
+  <button id="lb">Войти</button><div class="err" id="le"></div>
+</div></div>
+
+<div id="app" class="hide">
+<header><h1>📚 Образовательная файловая платформа</h1>
+  <span id="who" class="mut"></span><span id="role" class="badge"></span>
+  <button class="ghost" id="tgb">Привязать Telegram</button>
+  <button class="ghost" id="out">Выйти</button></header>
+<main>
+  <aside class="card"><h2>Папки</h2><div id="folders"></div>
+    <div id="newFolder" class="hide" style="margin-top:10px"><input id="fn" placeholder="Новая папка">
+    <button style="margin-top:6px;width:100%" id="fb">Создать</button></div></aside>
+  <section>
+    <div class="tabs"><button id="t-files">Файлы</button>
+      <button class="ghost" id="t-quizzes">Тесты</button>
+      <button class="ghost" id="t-journal">Оценки и посещаемость</button>
+      <button class="ghost hide" id="t-users">Пользователи</button>
+      <button class="ghost hide" id="t-logs">Журнал доступа</button></div>
+
+    <div id="v-files">
+      <div class="card" style="margin-bottom:14px"><div class="row">
+        <input id="q" placeholder="Поиск по названию, тегам, описанию…">
+        <select id="sf" style="max-width:200px"><option value="">Все дисциплины</option></select>
+        <label class="mut hide" id="mineL" style="white-space:nowrap;align-self:center"><input type="checkbox" id="mine" style="width:auto"> Мои материалы</label></div></div>
+      <div class="card hide" id="uploadBox" style="margin-bottom:14px"><h2>Загрузить материал</h2>
+        <div class="row"><input type="file" id="uf"><input id="ut" placeholder="Название"></div>
+        <div class="row"><input id="us" placeholder="Дисциплина"><input id="ug" placeholder="Теги через запятую"></div>
+        <div class="row"><select id="ua"><option value="">Доступ: всем</option><option value="teacher">Доступ: только преподавателям</option></select></div>
+        <button id="ub">Загрузить</button> <span class="err" id="ue"></span></div>
+      <div class="card"><table><thead><tr><th>Материал</th><th>Дисциплина</th><th>Автор</th><th>Размер</th><th></th></tr></thead>
+        <tbody id="files"></tbody></table><div class="mut" id="empty"></div></div>
+    </div>
+    <div id="v-quizzes" class="hide">
+      <div id="quizCreate" class="card hide" style="margin-bottom:14px">
+        <h2>Создать тест</h2>
+        <div class="row"><input id="quizTitle" placeholder="Название теста"><input id="quizSubject" placeholder="Дисциплина"></div>
+        <div id="quizQuestions"></div>
+        <div class="row"><button class="ghost" id="quizAddQuestion">＋ Добавить вопрос</button><button id="quizCreateButton">Опубликовать тест</button></div>
+        <div class="err" id="quizError"></div>
+      </div>
+      <div class="card"><h2>Доступные тесты</h2><div id="quizList"></div></div>
+    </div>
+    <div id="v-journal" class="hide">
+      <div id="journalManage" class="hide">
+        <div class="card" style="margin-bottom:14px"><h2>Добавить оценку</h2>
+          <div class="row"><select id="gradeStudent"></select><input id="gradeSubject" placeholder="Дисциплина"><input id="gradeTitle" placeholder="Работа"></div>
+          <div class="row"><input id="gradeScore" type="number" min="0" step="0.1" placeholder="Баллы"><input id="gradeMax" type="number" min="0.1" step="0.1" value="100" placeholder="Максимум"><button id="gradeSave">Сохранить оценку</button></div><div class="err" id="gradeError"></div>
+        </div>
+        <div class="card" style="margin-bottom:14px"><h2>Отметить посещаемость</h2>
+          <div class="row"><select id="attendanceStudent"></select><input id="attendanceSubject" placeholder="Дисциплина"><input id="attendanceDate" type="date"><select id="attendanceStatus"><option value="present">Присутствовал</option><option value="absent">Отсутствовал</option><option value="late">Опоздал</option></select><button id="attendanceSave">Отметить</button></div><div class="err" id="attendanceError"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px"><h2>Оценки</h2><table><thead><tr><th>Ученик</th><th>Предмет</th><th>Работа</th><th>Результат</th><th>Дата</th></tr></thead><tbody id="gradeRows"></tbody></table><div class="mut" id="gradeEmpty"></div></div>
+      <div class="card"><h2>Посещаемость</h2><table><thead><tr><th>Дата</th><th>Ученик</th><th>Предмет</th><th>Статус</th><th>Примечание</th></tr></thead><tbody id="attendanceRows"></tbody></table><div class="mut" id="attendanceEmpty"></div></div>
+    </div>
+    <div id="v-users" class="hide">
+      <div class="card" style="margin-bottom:14px"><h2>Новый пользователь</h2>
+        <div class="row"><input id="nu" placeholder="Логин"><input id="nf" placeholder="ФИО"><input id="nm" placeholder="E-mail"></div>
+        <div class="row"><input id="np" type="password" placeholder="Пароль (≥6)">
+          <select id="nr"><option value="student">student</option><option value="teacher">teacher</option><option value="admin">admin</option></select></div>
+        <button id="nb">Создать</button> <span class="err" id="ne"></span></div>
+      <div class="card"><table><thead><tr><th>Логин</th><th>ФИО</th><th>E-mail</th><th>Роль</th><th>Создан</th></tr></thead><tbody id="ulist"></tbody></table></div>
+    </div>
+    <div id="v-logs" class="hide"><div class="card"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Файл</th><th>Детали</th></tr></thead><tbody id="llist"></tbody></table></div></div>
+  </section>
+</main></div>
+
+<dialog id="dlg" style="border:1px solid var(--bd);border-radius:10px;padding:18px;width:min(460px,92vw)">
+  <h2 id="dt">Редактирование материала</h2>
+  <div style="display:grid;gap:8px"><input id="et" placeholder="Название"><input id="es" placeholder="Дисциплина">
+  <input id="ed" placeholder="Описание"><input id="eg" placeholder="Теги через запятую">
+  <select id="ef"></select>
+  <select id="ea"><option value="">Доступ: всем</option><option value="teacher">Доступ: только преподавателям</option></select>
+  <label id="collabBox" class="mut hide">Соавторы (могут редактировать материал):
+    <select id="collabs" multiple size="5" style="margin-top:4px"></select></label>
+  <label class="mut">Заменить файл (новая версия): <input type="file" id="ec"></label></div>
+  <div class="row" style="margin:12px 0 0"><button id="es_ok">Сохранить</button><button class="ghost" id="es_no">Отмена</button></div>
+  <div class="err" id="ee"></div>
+</dialog>
+<dialog id="quizDialog" style="border:1px solid var(--bd);border-radius:10px;padding:18px;width:min(620px,94vw)">
+  <h2 id="quizDialogTitle">Тест</h2><div id="quizTakeBody"></div>
+  <div class="row" style="margin:12px 0 0"><button id="quizSubmit">Сдать тест</button><button class="ghost" id="quizClose">Закрыть</button></div>
+  <div class="err" id="quizTakeError"></div>
+</dialog>
+<script>
+let EID=null, ACTIVE_QUIZ=null;const $=s=>document.querySelector(s); let T=localStorage.getItem('tk'), ME=null, FOLDER='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opt={}){
+  opt.headers={...(opt.headers||{}),Authorization:'Bearer '+T};
+  if(opt.json){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(opt.json);}
+  const r=await fetch('/api'+path,opt); if(r.status===401&&T){logout();}
+  const d=r.headers.get('content-type')?.includes('json')?await r.json():r; if(!r.ok) throw new Error(d.error||r.status); return d;}
+function logout(){T=null;localStorage.removeItem('tk');location.reload();}
+const size=b=>b>1048576?(b/1048576).toFixed(1)+' МБ':Math.ceil(b/1024)+' КБ';
+async function start(){
+  try{ME=await api('/me');}catch{ $('#login').classList.remove('hide');return;}
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');
+  $('#who').textContent=ME.full_name;$('#role').textContent=ME.role;
+  const p=ME.permissions; if(p.includes('upload')){$('#uploadBox').classList.remove('hide');$('#mineL').classList.remove('hide');}
+  if(p.includes('manage_folders'))$('#newFolder').classList.remove('hide');
+  if(p.includes('manage_users'))$('#t-users').classList.remove('hide');
+  if(p.includes('view_logs'))$('#t-logs').classList.remove('hide');
+  if(['teacher','admin'].includes(ME.role))$('#quizCreate').classList.remove('hide');
+  await loadFolders();await loadFiles();await loadQuizzes();}
+async function loadFolders(){
+  const f=await api('/folders');
+  $('#folders').innerHTML='<div class="folder '+(FOLDER===''?'on':'')+'" data-id="">Все материалы</div>'+
+    f.map(x=>`<div class="folder ${FOLDER==x.id?'on':''}" data-id="${x.id}">📁 ${esc(x.name)}</div>`).join('');
+  document.querySelectorAll('.folder').forEach(e=>e.onclick=()=>{FOLDER=e.dataset.id;loadFolders();loadFiles();});}
+async function loadFiles(){
+  const q=new URLSearchParams({q:$('#q').value,subject:$('#sf').value,folder_id:FOLDER,mine:$('#mine').checked?1:0});
+  window.FS=null;
+  const fs=await api('/files?'+q);window.FS=fs;
+  $('#files').innerHTML=fs.map(f=>`<tr><td><b>${esc(f.title||f.original_name)}</b><div class="mut">${esc(f.original_name)}${f.tags?' · '+esc(f.tags):''}${f.roles&&f.roles.length?' · 🔒 '+f.roles.map(r=>r==='teacher'?'только преподаватели':'только студенты').join(', '):''}</div></td>
+   <td>${esc(f.subject)}</td><td>${esc(f.owner_name)}</td><td>${size(f.size_bytes)}</td>
+   <td style="white-space:nowrap"><button data-dl="${f.id}" data-n="${esc(f.original_name)}">Скачать</button>
+   ${ME.permissions.includes('share')?`<button class="ghost" data-sh="${f.id}" title="Ссылка для общего доступа">🔗</button>`:''}
+   ${f.can_edit?`<button class="ghost" data-ed="${f.id}">Изменить</button>`:''}
+   ${f.can_delete?`<button class="del" data-rm="${f.id}">✕</button>`:''}</td></tr>`).join('');
+  $('#empty').textContent=fs.length?'':'Ничего не найдено';
+  const subs=[...new Set(fs.map(f=>f.subject).filter(Boolean))];
+  if(!$('#sf').value) $('#sf').innerHTML='<option value="">Все дисциплины</option>'+subs.map(s=>`<option>${esc(s)}</option>`).join('');
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
+    const r=await api('/files/'+b.dataset.dl+'/download');const u=URL.createObjectURL(await r.blob());
+    const a=document.createElement('a');a.href=u;a.download=b.dataset.n;a.click();});
+  document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=async()=>{
+    const r=await api('/files/'+b.dataset.sh+'/share',{method:'POST',json:{days:7}});
+    prompt('Ссылка действует 7 дней (скопируйте):',r.url);});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{
+    const f=FS.find(x=>x.id==b.dataset.ed);EID=f.id;
+    $('#et').value=f.title||'';$('#es').value=f.subject||'';$('#ed').value=f.description||'';$('#eg').value=f.tags||'';$('#ec').value='';$('#ee').textContent='';$('#ea').value=(f.roles&&f.roles[0]==='teacher'&&f.roles.length===1)?'teacher':'';
+    const fl=await api('/folders');$('#ef').innerHTML='<option value="">— без папки —</option>'+fl.map(x=>`<option value="${x.id}" ${x.id==f.folder_id?'selected':''}>${esc(x.name)}</option>`).join('');
+    $('#collabBox').classList.toggle('hide',!f.can_manage_collaborators);
+    if(f.can_manage_collaborators){const c=await api('/files/'+f.id+'/collaborators');$('#collabs').innerHTML=c.users.map(u=>`<option value="${u.id}" ${c.collaborator_ids.includes(u.id)?'selected':''}>${esc(u.full_name)} (${esc(u.username)})</option>`).join('');}
+    $('#dlg').showModal();});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
+    if(confirm('Удалить файл?')){await api('/files/'+b.dataset.rm,{method:'DELETE'});loadFiles();}});}
+function tab(n){['files','quizzes','journal','users','logs'].forEach(x=>{$('#v-'+x).classList.toggle('hide',x!==n);$('#t-'+x).classList.toggle('ghost',x!==n);});
+  if(n==='quizzes')loadQuizzes(); if(n==='journal')loadJournal(); if(n==='users')loadUsers(); if(n==='logs')loadLogs();}
+async function loadUsers(){const u=await api('/users');$('#ulist').innerHTML=u.map(x=>`<tr><td>${esc(x.username)}</td><td>${esc(x.full_name)}</td><td>${esc(x.email)}</td><td><select data-role="${x.id}" style="width:auto" ${x.username===ME.username?'disabled':''}>${['student','teacher','admin'].map(r=>`<option ${r===x.role?'selected':''}>${r}</option>`).join('')}</select></td><td class="mut">${x.created_at}</td></tr>`).join('');}
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-role]');if(!s)return;
+  try{await api('/users/'+s.dataset.role+'/role',{method:'PUT',json:{role:s.value}});}catch(x){alert(x.message);loadUsers();}});
+async function loadLogs(){const l=await api('/logs');$('#llist').innerHTML=l.map(x=>`<tr><td class="mut">${x.at}</td><td>${esc(x.username||'—')}</td><td>${x.action}</td><td>${x.file_id??''}</td><td class="mut">${esc(x.details)}</td></tr>`).join('');}
+$('#lb').onclick=async()=>{try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#u').value,password:$('#p').value})});
+  const d=await r.json();if(!r.ok)throw new Error('Неверный логин или пароль');T=d.token;localStorage.setItem('tk',T);start();}catch(e){$('#le').textContent=e.message;}};
+$('#p').onkeydown=e=>{if(e.key==='Enter')$('#lb').click();};
+$('#tgb').onclick=async()=>{try{const r=await api('/telegram/code',{method:'POST'});
+  alert('Отправьте вашему боту в Telegram сообщение:\n\n/link '+r.code+'\n\nКод действует '+r.expires_in_minutes+' минут.');}catch(e){alert(e.message);}};
+$('#out').onclick=logout;$('#q').oninput=loadFiles;$('#sf').onchange=loadFiles;
+$('#es_no').onclick=()=>$('#dlg').close();
+$('#es_ok').onclick=async()=>{try{
+  await api('/files/'+EID,{method:'PUT',json:{title:$('#et').value,subject:$('#es').value,description:$('#ed').value,tags:$('#eg').value,folder_id:$('#ef').value||null,roles:$('#ea').value?[$('#ea').value]:[]}});
+  if(!$('#collabBox').classList.contains('hide')) await api('/files/'+EID+'/collaborators',{method:'PUT',json:{user_ids:[...$('#collabs').selectedOptions].map(o=>Number(o.value))}});
+  const f=$('#ec').files[0]; if(f){const fd=new FormData();fd.append('file',f);await api('/files/'+EID+'/content',{method:'PUT',body:fd});}
+  $('#dlg').close();loadFiles();}catch(e){$('#ee').textContent=e.message;}};
+$('#mine').onchange=loadFiles;
+$('#t-files').onclick=()=>tab('files');$('#t-quizzes').onclick=()=>tab('quizzes');$('#t-journal').onclick=()=>tab('journal');$('#t-users').onclick=()=>tab('users');$('#t-logs').onclick=()=>tab('logs');
+async function loadJournal(){try{const j=await api('/journal');$('#journalManage').classList.toggle('hide',!j.can_manage);$('#gradeRows').innerHTML=j.grades.map(g=>`<tr><td>${esc(g.student)}</td><td>${esc(g.subject||'')}</td><td>${esc(g.title)}${g.source==='quiz'?' · тест':''}</td><td>${g.score} / ${g.max_score} (${Math.round(100*g.score/g.max_score)}%)</td><td class="mut">${esc(g.date)}</td></tr>`).join('');$('#gradeEmpty').textContent=j.grades.length?'':'Оценок пока нет';$('#attendanceRows').innerHTML=j.attendance.map(a=>`<tr><td>${esc(a.class_date)}</td><td>${esc(a.student)}</td><td>${esc(a.subject)}</td><td>${a.status==='present'?'Присутствовал':a.status==='absent'?'Отсутствовал':'Опоздал'}</td><td>${esc(a.note||'')}</td></tr>`).join('');$('#attendanceEmpty').textContent=j.attendance.length?'':'Записей о посещаемости пока нет';if(j.can_manage){const opts=j.students.map(u=>`<option value="${u.id}">${esc(u.full_name)} (${esc(u.username)})</option>`).join('');$('#gradeStudent').innerHTML=opts;$('#attendanceStudent').innerHTML=opts;}}catch(e){alert(e.message);}}
+$('#attendanceDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('#gradeSave').onclick=async()=>{try{await api('/journal/grades',{method:'POST',json:{student_id:Number($('#gradeStudent').value),subject:$('#gradeSubject').value,title:$('#gradeTitle').value,score:Number($('#gradeScore').value),max_score:Number($('#gradeMax').value)}});$('#gradeError').textContent='Оценка сохранена';$('#gradeTitle').value='';$('#gradeScore').value='';await loadJournal();}catch(e){$('#gradeError').textContent=e.message;}};
+$('#attendanceSave').onclick=async()=>{try{await api('/journal/attendance',{method:'POST',json:{student_id:Number($('#attendanceStudent').value),subject:$('#attendanceSubject').value,date:$('#attendanceDate').value,status:$('#attendanceStatus').value}});$('#attendanceError').textContent='Посещаемость сохранена';await loadJournal();}catch(e){$('#attendanceError').textContent=e.message;}};
+
+function addQuestion(){const n=document.querySelectorAll('.quiz-question').length+1;const el=document.createElement('div');el.className='quiz-question card';el.style.margin='10px 0';el.innerHTML=`<div class="row"><b>Вопрос ${n}</b><button type="button" class="ghost" data-qremove>Убрать</button></div><input class="quiz-prompt" placeholder="Текст вопроса"><textarea class="quiz-options" rows="4" placeholder="Варианты ответа, каждый с новой строки"></textarea><div class="row"><label class="mut">Номер правильного ответа <select class="quiz-correct">${[1,2,3,4,5,6,7,8].map(i=>`<option value="${i-1}">${i}</option>`).join('')}</select></label></div>`;$('#quizQuestions').append(el);}
+$('#quizAddQuestion').onclick=addQuestion;addQuestion();
+$('#quizQuestions').onclick=e=>{if(e.target.closest('[data-qremove]')){e.target.closest('.quiz-question').remove();document.querySelectorAll('.quiz-question b').forEach((b,i)=>b.textContent='Вопрос '+(i+1));}};
+$('#quizCreateButton').onclick=async()=>{try{const questions=[...document.querySelectorAll('.quiz-question')].map(q=>({prompt:q.querySelector('.quiz-prompt').value,options:q.querySelector('.quiz-options').value.split('\n').map(x=>x.trim()).filter(Boolean),correct:Number(q.querySelector('.quiz-correct').value)}));const result=await api('/quizzes',{method:'POST',json:{title:$('#quizTitle').value,subject:$('#quizSubject').value,questions}});$('#quizError').textContent='Тест опубликован';$('#quizTitle').value='';$('#quizSubject').value='';$('#quizQuestions').innerHTML='';addQuestion();await loadQuizzes();}catch(e){$('#quizError').textContent=e.message;}};
+async function loadQuizzes(){const list=await api('/quizzes');$('#quizList').innerHTML=list.length?list.map(q=>`<div class="card" style="margin:10px 0"><b>${esc(q.title)}</b><div class="mut">${esc(q.subject||'Без дисциплины')} · ${q.question_count} вопросов · Автор: ${esc(q.author)}</div><div class="mut">Попыток: ${q.attempts}${q.best_score==null?'':' · Лучший результат: '+q.best_score+'%'}</div><div class="row" style="margin:8px 0 0"><button data-quiz-start="${q.id}">Пройти тест</button>${['teacher','admin'].includes(ME.role)?`<button class="ghost" data-quiz-results="${q.id}">Результаты</button>`:''}</div></div>`).join(''):'<div class="mut">Пока нет опубликованных тестов.</div>';}
+$('#quizList').onclick=async e=>{const start=e.target.closest('[data-quiz-start]'),results=e.target.closest('[data-quiz-results]');if(start)await openQuiz(start.dataset.quizStart);if(results)await showQuizResults(results.dataset.quizResults);};
+async function openQuiz(id){try{const q=await api('/quizzes/'+id);ACTIVE_QUIZ=q;$('#quizDialogTitle').textContent=q.title;$('#quizTakeError').textContent='';$('#quizSubmit').classList.remove('hide');$('#quizTakeBody').innerHTML=q.questions.map((x,i)=>`<fieldset style="border:1px solid var(--bd);border-radius:8px;margin:10px 0;padding:10px"><legend>${i+1}. ${esc(x.prompt)}</legend>${x.options.map(o=>`<label style="display:block;padding:4px"><input type="radio" name="q${x.id}" value="${o.id}" style="width:auto"> ${esc(o.text)}</label>`).join('')}</fieldset>`).join('');$('#quizSubmit').onclick=async()=>{try{const answers={};q.questions.forEach(x=>{const checked=document.querySelector(`input[name="q${x.id}"]:checked`);if(checked)answers[x.id]=Number(checked.value);});const result=await api('/quizzes/'+id+'/submit',{method:'POST',json:{answers}});$('#quizTakeBody').innerHTML=`<div class="card"><h2>Результат: ${result.score} из ${result.total} (${result.percent}%)</h2><p>Ответы сохранены. Можно закрыть окно.</p></div>`;$('#quizSubmit').classList.add('hide');loadQuizzes();}catch(err){$('#quizTakeError').textContent=err.message;}};$('#quizDialog').showModal();}catch(e){alert(e.message);}}
+$('#quizClose').onclick=()=>$('#quizDialog').close();
+async function showQuizResults(id){try{const rows=await api('/quizzes/'+id+'/results');$('#quizDialogTitle').textContent='Результаты теста';$('#quizSubmit').classList.add('hide');$('#quizTakeError').textContent='';$('#quizTakeBody').innerHTML=rows.length?`<table><thead><tr><th>Ученик</th><th>Результат</th><th>Сдано</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.full_name)} (${esc(r.username)})</td><td>${r.score}/${r.total} (${Math.round(100*r.score/r.total)}%)</td><td>${esc(r.submitted_at)}</td></tr>`).join('')}</tbody></table>`:'<div class="mut">Пока нет сданных работ.</div>';$('#quizDialog').showModal();}catch(e){alert(e.message);}}
+
+$('#fb').onclick=async()=>{try{await api('/folders',{method:'POST',json:{name:$('#fn').value}});$('#fn').value='';loadFolders();}catch(e){alert(e.message);}};
+$('#ub').onclick=async()=>{const f=$('#uf').files[0];if(!f){$('#ue').textContent='Выберите файл';return;}
+  const fd=new FormData();fd.append('file',f);fd.append('title',$('#ut').value);fd.append('subject',$('#us').value);fd.append('tags',$('#ug').value);fd.append('roles',$('#ua').value);if(FOLDER)fd.append('folder_id',FOLDER);
+  try{await api('/files',{method:'POST',body:fd});$('#ue').textContent='';['uf','ut','us','ug'].forEach(i=>$('#'+i).value='');loadFiles();}catch(e){$('#ue').textContent=e.message;}};
+$('#nb').onclick=async()=>{try{await api('/users',{method:'POST',json:{username:$('#nu').value,full_name:$('#nf').value,email:$('#nm').value,password:$('#np').value,role:$('#nr').value}});$('#ne').textContent='';loadUsers();}catch(e){$('#ne').textContent=e.message;}};
+start();
+</script>
+</body></html>

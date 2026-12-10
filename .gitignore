@@ -1,0 +1,12 @@
+token.json
+client_secret.json
+.env
+.env.*
+*.db
+*.db-*
+cloud_storage/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.pytest_cache/

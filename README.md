@@ -1,13 +1,11 @@
-# Образовательная файловая платформа (СРМ 3)
-Flask + SQLite + облачное хранилище (LocalStorage / Google Drive) + Telegram-бот. Всё бесплатно.
+# EduCloud — образовательная файловая платформа
 
-    pip install flask
-    SECRET_KEY=<random 32+ chars> ADMIN_PASSWORD=<unique 12+ chars> PORT=5001 python app.py  # http://127.0.0.1:5001
-    python load_materials.py             # в другом окне: пользователи, папки, 6 материалов с доступом по ролям
-    python -m pytest -q                  # 33 теста
+Flask-платформа для публикации учебных материалов, совместной работы, фиксации активности и уведомлений. Использует SQLite и локальное файловое хранилище; Google Drive и Telegram доступны как дополнительные интеграции.
 
-Google Drive: `python gdrive_auth.py`, затем `GDRIVE_TOKEN=token.json ...` (см. Приложение Б отчёта).
-Telegram-бот: запустите веб-сервер с `BOT_SECRET=... PORT=5001 python app.py`, затем в другом окне `TELEGRAM_BOT_TOKEN=... BOT_SECRET=... API_URL=http://127.0.0.1:5001 python bot.py`. Значение `BOT_SECRET` должно совпадать в обоих окнах. Привязанные аккаунты получают уведомления о новых тестах, сдаче ответов, оценках и посещаемости (Приложение В). После обновления `bot.py` перезапустите и бота.
-Переменные: SECRET_KEY, ADMIN_PASSWORD, STORAGE_DIR, PORT, GDRIVE_TOKEN, BOT_SECRET, TELEGRAM_BOT_TOKEN, API_URL.
+## Локальный запуск
 
-Доступ к файлам: «всем» или «только преподавателям» (поле roles при загрузке и редактировании). Демо-пользователей можно включить через отдельную переменную окружения; не публикуйте пароль в репозитории.
+Установите зависимости, задайте `SECRET_KEY` (32+ случайных символа) и уникальный `ADMIN_PASSWORD` (12+ символов), затем запустите `python app.py`.
+
+## Публикация на Render
+
+Следуйте шагам в [DEPLOY.md](DEPLOY.md). Секреты задаются в Render Environment и не добавляются в GitHub.
