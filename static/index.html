@@ -24,11 +24,19 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
 th{font-size:12px;color:var(--mut);text-transform:uppercase}
 .mut{color:var(--mut);font-size:13px}
-#login{max-width:340px;margin:12vh auto}#login .card{display:grid;gap:10px}
+#login{max-width:380px;margin:10vh auto}#login .card{display:grid;gap:10px}
+#login a{color:var(--ac)}
 .hide{display:none!important}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .err{color:var(--bad);font-size:13px;min-height:18px}
-@media(max-width:760px){main{grid-template-columns:1fr}}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#f7f8fb;border-radius:8px;padding:12px}.kpi strong{display:block;font-size:22px;color:var(--ac)}
+.chart-row{display:grid;grid-template-columns:minmax(90px,150px) 1fr 48px;align-items:center;gap:9px;margin:9px 0}
+.chart-track{height:12px;background:#e8ebf1;border-radius:99px;overflow:hidden}.chart-fill{height:100%;background:var(--ac);border-radius:99px}
+.chart-fill.present{background:#20a36a}.chart-fill.late{background:#e49a18}.chart-fill.absent{background:#d64b4b}
+.chart-label{font-size:13px;overflow-wrap:anywhere}.chart-value{font-size:13px;text-align:right;font-weight:600}
+@media(max-width:760px){main{grid-template-columns:1fr}.analytics-grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.chart-row{grid-template-columns:minmax(80px,110px) 1fr 42px}header{flex-wrap:wrap;padding:12px 16px}}
 </style>
 </head>
 <body>
@@ -37,11 +45,13 @@ th{font-size:12px;color:var(--mut);text-transform:uppercase}
   <input id="u" placeholder="Логин" autocomplete="username">
   <input id="p" type="password" placeholder="Пароль" autocomplete="current-password">
   <button id="lb">Войти</button><div class="err" id="le"></div>
+  <a href="/guide">Инструкция для студентов и преподавателей</a>
 </div></div>
 
 <div id="app" class="hide">
 <header><h1>📚 Образовательная файловая платформа</h1>
   <span id="who" class="mut"></span><span id="role" class="badge"></span>
+  <a class="mut" href="/guide">Инструкция</a>
   <button class="ghost" id="tgb">Привязать Telegram</button>
   <button class="ghost" id="out">Выйти</button></header>
 <main>
@@ -87,6 +97,15 @@ th{font-size:12px;color:var(--mut);text-transform:uppercase}
         <div class="card" style="margin-bottom:14px"><h2>Отметить посещаемость</h2>
           <div class="row"><select id="attendanceStudent"></select><input id="attendanceSubject" placeholder="Дисциплина"><input id="attendanceDate" type="date"><select id="attendanceStatus"><option value="present">Присутствовал</option><option value="absent">Отсутствовал</option><option value="late">Опоздал</option></select><button id="attendanceSave">Отметить</button></div><div class="err" id="attendanceError"></div>
         </div>
+      </div>
+      <div class="card" id="analytics" style="margin-bottom:14px">
+        <h2>Аналитика и прогресс</h2>
+        <div class="kpis" id="journalKpis"></div>
+        <div class="analytics-grid">
+          <div><h3>Средний результат по ученикам</h3><div id="progressChart" aria-live="polite"></div></div>
+          <div><h3>Посещаемость</h3><div id="attendanceChart" aria-live="polite"></div></div>
+        </div>
+        <p class="mut">Графики строятся по оценкам и посещаемости, внесённым в журнал.</p>
       </div>
       <div class="card" style="margin-bottom:14px"><h2>Оценки</h2><table><thead><tr><th>Ученик</th><th>Предмет</th><th>Работа</th><th>Результат</th><th>Дата</th></tr></thead><tbody id="gradeRows"></tbody></table><div class="mut" id="gradeEmpty"></div></div>
       <div class="card"><h2>Посещаемость</h2><table><thead><tr><th>Дата</th><th>Ученик</th><th>Предмет</th><th>Статус</th><th>Примечание</th></tr></thead><tbody id="attendanceRows"></tbody></table><div class="mut" id="attendanceEmpty"></div></div>
@@ -193,7 +212,29 @@ $('#es_ok').onclick=async()=>{try{
   $('#dlg').close();loadFiles();}catch(e){$('#ee').textContent=e.message;}};
 $('#mine').onchange=loadFiles;
 $('#t-files').onclick=()=>tab('files');$('#t-quizzes').onclick=()=>tab('quizzes');$('#t-journal').onclick=()=>tab('journal');$('#t-users').onclick=()=>tab('users');$('#t-logs').onclick=()=>tab('logs');
-async function loadJournal(){try{const j=await api('/journal');$('#journalManage').classList.toggle('hide',!j.can_manage);$('#gradeRows').innerHTML=j.grades.map(g=>`<tr><td>${esc(g.student)}</td><td>${esc(g.subject||'')}</td><td>${esc(g.title)}${g.source==='quiz'?' · тест':''}</td><td>${g.score} / ${g.max_score} (${Math.round(100*g.score/g.max_score)}%)</td><td class="mut">${esc(g.date)}</td></tr>`).join('');$('#gradeEmpty').textContent=j.grades.length?'':'Оценок пока нет';$('#attendanceRows').innerHTML=j.attendance.map(a=>`<tr><td>${esc(a.class_date)}</td><td>${esc(a.student)}</td><td>${esc(a.subject)}</td><td>${a.status==='present'?'Присутствовал':a.status==='absent'?'Отсутствовал':'Опоздал'}</td><td>${esc(a.note||'')}</td></tr>`).join('');$('#attendanceEmpty').textContent=j.attendance.length?'':'Записей о посещаемости пока нет';if(j.can_manage){const opts=j.students.map(u=>`<option value="${u.id}">${esc(u.full_name)} (${esc(u.username)})</option>`).join('');$('#gradeStudent').innerHTML=opts;$('#attendanceStudent').innerHTML=opts;}}catch(e){alert(e.message);}}
+async function loadJournal(){
+ try{
+   const j=await api('/journal');
+   $('#journalManage').classList.toggle('hide',!j.can_manage);
+   const grades=j.grades||[], attendance=j.attendance||[];
+   $('#gradeRows').innerHTML=grades.map(g=>`<tr><td>${esc(g.student)}</td><td>${esc(g.subject||'')}</td><td>${esc(g.title)}${g.source==='quiz'?' · тест':''}</td><td>${g.score} / ${g.max_score} (${Math.round(100*g.score/g.max_score)}%)</td><td class="mut">${esc(g.date)}</td></tr>`).join('');
+   $('#gradeEmpty').textContent=grades.length?'':'Оценок пока нет';
+   $('#attendanceRows').innerHTML=attendance.map(a=>`<tr><td>${esc(a.class_date)}</td><td>${esc(a.student)}</td><td>${esc(a.subject)}</td><td>${a.status==='present'?'Присутствовал':a.status==='absent'?'Отсутствовал':'Опоздал'}</td><td>${esc(a.note||'')}</td></tr>`).join('');
+   $('#attendanceEmpty').textContent=attendance.length?'':'Записей о посещаемости пока нет';
+   const percent=g=>g.max_score>0?Math.max(0,Math.min(100,100*Number(g.score)/Number(g.max_score))):0;
+   const avg=grades.length?Math.round(grades.reduce((sum,g)=>sum+percent(g),0)/grades.length):null;
+   const present=attendance.filter(a=>a.status==='present').length;
+   const attendRate=attendance.length?Math.round(present*100/attendance.length):null;
+   $('#journalKpis').innerHTML=[{label:'Записей об оценках',value:grades.length},{label:'Средний результат',value:avg===null?'—':avg+'%'},{label:'Посещаемость',value:attendRate===null?'—':attendRate+'%'}].map(x=>`<div class="kpi"><span class="mut">${x.label}</span><strong>${x.value}</strong></div>`).join('');
+   const byStudent={}; grades.forEach(g=>{const name=g.student||'Ученик';(byStudent[name]??=[]).push(percent(g));});
+   const progress=Object.entries(byStudent).map(([name,values])=>({name,avg:Math.round(values.reduce((a,b)=>a+b,0)/values.length)})).sort((a,b)=>b.avg-a.avg).slice(0,10);
+   $('#progressChart').innerHTML=progress.length?progress.map(x=>`<div class="chart-row"><span class="chart-label">${esc(x.name)}</span><div class="chart-track" role="img" aria-label="${esc(x.name)}: ${x.avg}%"><div class="chart-fill" style="width:${x.avg}%"></div></div><span class="chart-value">${x.avg}%</span></div>`).join(''):'<p class="mut">Пока нет данных для графика.</p>';
+   const counts={present,late:attendance.filter(a=>a.status==='late').length,absent:attendance.filter(a=>a.status==='absent').length};
+   const max=Math.max(1,...Object.values(counts)); const labels={present:'Присутствовал',late:'Опоздал',absent:'Отсутствовал'};
+   $('#attendanceChart').innerHTML=attendance.length?Object.entries(counts).map(([key,value])=>`<div class="chart-row"><span class="chart-label">${labels[key]}</span><div class="chart-track" role="img" aria-label="${labels[key]}: ${value}"><div class="chart-fill ${key}" style="width:${Math.round(value*100/max)}%"></div></div><span class="chart-value">${value}</span></div>`).join(''):'<p class="mut">Пока нет данных для графика.</p>';
+   if(j.can_manage){const opts=(j.students||[]).map(u=>`<option value="${u.id}">${esc(u.full_name)} (${esc(u.username)})</option>`).join('');$('#gradeStudent').innerHTML=opts;$('#attendanceStudent').innerHTML=opts;}
+ }catch(e){alert(e.message);}
+}
 $('#attendanceDate').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('#gradeSave').onclick=async()=>{try{await api('/journal/grades',{method:'POST',json:{student_id:Number($('#gradeStudent').value),subject:$('#gradeSubject').value,title:$('#gradeTitle').value,score:Number($('#gradeScore').value),max_score:Number($('#gradeMax').value)}});$('#gradeError').textContent='Оценка сохранена';$('#gradeTitle').value='';$('#gradeScore').value='';await loadJournal();}catch(e){$('#gradeError').textContent=e.message;}};
 $('#attendanceSave').onclick=async()=>{try{await api('/journal/attendance',{method:'POST',json:{student_id:Number($('#attendanceStudent').value),subject:$('#attendanceSubject').value,date:$('#attendanceDate').value,status:$('#attendanceStatus').value}});$('#attendanceError').textContent='Посещаемость сохранена';await loadJournal();}catch(e){$('#attendanceError').textContent=e.message;}};
