@@ -1,6 +1,6 @@
 # EduCloud — размещение через GitHub + Render
 
-1. Создать **новый закрытый** репозиторий GitHub (например `edu-cloud-app`), загрузить в корень содержимое этого архива, включая `.gitignore`. Не добавлять локальные токены, БД, приватные материалы.
+1. Используйте репозиторий GitHub с исходниками EduCloud. Не добавляйте локальные токены, БД или приватные материалы.
 2. Render Dashboard → New → Web Service → подключить репозиторий GitHub; ветка `main`; Python 3.
 3. Build Command: `pip install -r requirements.txt`
 4. Start Command: `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 wsgi:app`
